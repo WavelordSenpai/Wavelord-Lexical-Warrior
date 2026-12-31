@@ -1,0 +1,132 @@
+name: Build Lexical Warrior APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout
+        uses: actions/checkout@v4
+
+      - name: 2. Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 3. Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: 4. Use preinstalled Android SDK
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMGR=$(find "$SDK_DIR" /usr/lib/android-sdk /opt/android* -name sdkmanager 2>/dev/null | head -n 1)
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: 5. Install deps
+        run: npm ci || npm install
+
+      - name: 6. Verify Stack B Capacitor JS config
+        run: |
+          rm -f capacitor.config.ts
+          test -f capacitor.config.js || exit 1
+
+      - name: 7. Build www before cap sync
+        run: |
+          mkdir -p www www/assets
+          cp index.html www/ 2>/dev/null || true
+          cp app.js style.css manifest.json sw.js www/ 2>/dev/null || true
+          cp icon-*.png www/ 2>/dev/null || true
+          cp assets/icon-*.png www/ 2>/dev/null || true
+          cp assets/icon-*.png . 2>/dev/null || true
+          cp -r assets/* www/assets/ 2>/dev/null || true
+          ls -lh www/*.png || true
+          test -f www/index.html || exit 1
+
+      - name: 8. Capacitor sync
+        run: |
+          npx cap add android || true
+          npx cap sync android
+
+      - name: 9. Install Pillow
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install Pillow
+          python3 -c "from PIL import Image"
+
+      - name: 10. Generate Android icons with Pillow
+        run: |
+          python3 - <<'EOF'
+          import os, shutil
+          from PIL import Image
+
+          src = None
+          for candidate in ["assets/icon-512.png", "icon-512.png", "assets/icon-192.png", "icon-192.png"]:
+              if os.path.exists(candidate):
+                  src = candidate
+                  break
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          res_dir = "android/app/src/main/res"
+          for folder, sz in sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              for name in ["ic_launcher.png", "ic_launcher_round.png"]:
+                  dst = os.path.join(out_dir, name)
+                  if src:
+                      try:
+                          with Image.open(src) as img:
+                              img = img.convert("RGBA").resize((sz, sz), Image.LANCZOS)
+                              img.save(dst, "PNG")
+                      except Exception:
+                          shutil.copy(src, dst)
+          EOF
+          ls -lh android/app/src/main/res/mipmap-xxxhdpi/
+
+      - name: 11. Kill default adaptive icon
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          rm -f android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/values/ic_launcher_background.xml
+          find android/app/src/main/res -name "ic_launcher*"
+
+      - name: 12. Apply overlay and manifest
+        run: |
+          mkdir -p android/app/src/main/java/com/wavelord/lexicalwarrior
+          cp overlay/MainActivity.java android/app/src/main/java/com/wavelord/lexicalwarrior/
+          cp overlay/FloatingBuddy.java android/app/src/main/java/com/wavelord/lexicalwarrior/
+          cp overlay/FloatingBuddyService.java android/app/src/main/java/com/wavelord/lexicalwarrior/
+          cp overlay/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          grep -q "FloatingBuddyService" android/app/src/main/AndroidManifest.xml || exit 1
+
+      - name: 13. Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: 14. Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wavelord-lexical-warrior-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

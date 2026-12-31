@@ -1,0 +1,25 @@
+{
+  "name": "Wavelord's Lexical Warrior",
+  "short_name": "Lexical Warrior",
+  "description": "Slash words. Learn words. Become a Lexical Warrior.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0618",
+  "theme_color": "#0a0618",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

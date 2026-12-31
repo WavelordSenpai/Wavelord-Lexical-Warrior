@@ -1,6 +1,8 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Wavelord's Lexical Warrior",
+  "description": "Slash words. Learn words. Become a Lexical Warrior.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
