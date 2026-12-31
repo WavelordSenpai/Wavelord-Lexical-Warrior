@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Wavelord's Lexical Warrior — Vocabulary Combat Typing Game",
   "scripts": {
-    "dev": "vite --port=3000 --host=0.0.0.0",
+    "dev": "node -e \"const h=require('http'),f=require('fs'),p=require('path'),m={'.html':'text/html;charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/manifest+json','.png':'image/png'};h.createServer((q,s)=>{let u=q.url.split('?')[0];if(u==='/')u='/index.html';f.readFile(p.join(process.cwd(),u),(e,d)=>{if(e){s.writeHead(404);return s.end('Not found');}s.writeHead(200,{'Content-Type':m[p.extname(u)]||'application/octet-stream'});s.end(d);});}).listen(3000,'0.0.0.0',()=>console.log('Listening on 3000'))\"",
     "build": "mkdir -p www www/assets && cp index.html manifest.json sw.js www/ && cp assets/icon-*.png www/ 2>/dev/null || true && cp -r assets/* www/assets/ 2>/dev/null || true",
     "lint": "node --check capacitor.config.js && node --check sw.js"
   },
@@ -12,8 +12,5 @@
     "@capacitor/android": "^6.2.0",
     "@capacitor/cli": "^6.2.0",
     "@capacitor/core": "^6.2.0"
-  },
-  "devDependencies": {
-    "vite": "^8.3.0"
   }
 }
