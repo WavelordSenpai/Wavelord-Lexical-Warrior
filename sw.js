@@ -1,4 +1,4 @@
-const VER = "lexical-warrior-shell-v2.1.0";
+const VER = "lexical-warrior-shell-v2.1.1";
 const SHELL = [
   "./",
   "./index.html",
@@ -24,7 +24,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
-  if (url.pathname.startsWith("/.netlify/functions/")) return;
 
   if (
     url.pathname.endsWith("/manifest.json") ||

@@ -10,7 +10,7 @@ Slash words. Learn words. Become a Lexical Warrior.
 - Branch: `main`
 - Build command: *(empty)*
 - Publish directory: `.`
-- Functions directory: `netlify/functions`
+- No environment variables or API keys required.
 
 ## Android APK Build (GitHub Actions)
 - Workflow: `.github/workflows/build-apk.yml`

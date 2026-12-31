@@ -72,7 +72,7 @@ public class FloatingBuddyService extends Service {
 
         return new NotificationCompat.Builder(this, CH)
                 .setContentTitle("Lexical Warrior Buddy is floating")
-                .setContentText("Tap the bubble for Return to App, Talk to AI, or Exit App")
+                .setContentText("Tap the bubble for Return to App or Exit App")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(pi)
                 .setOngoing(true)

@@ -227,24 +227,13 @@ body.is-minimized #minimizedScreen{display:grid}
 #buddyFab{display:none;position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;padding:0;border-radius:50%;overflow:hidden;border:2px solid #f4c96b;background:#0a0618;box-shadow:0 8px 24px #000c;z-index:9998;touch-action:none;align-items:center;justify-content:center}
 body.is-minimized #buddyFab{display:flex}
 #buddyFab img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-#buddyMenu,#buddyPanel{display:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:#1C1C22;color:#fff;border:1px solid #33333C;border-radius:18px;box-shadow:0 16px 40px #000d;z-index:9999;font-family:Arial,sans-serif}
-#buddyMenu.open,#buddyPanel.open{display:block}
-#buddyMenu{padding:18px}
+#buddyMenu{display:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:#1C1C22;color:#fff;border:1px solid #33333C;border-radius:18px;box-shadow:0 16px 40px #000d;z-index:9999;font-family:Arial,sans-serif;padding:18px}
+#buddyMenu.open{display:block}
 .buddy-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .buddy-hdr b{flex:1;min-width:0;font-size:18px;color:#fff}
 .buddy-icon-btn{background:transparent;border:0;color:#fff;font-size:18px;padding:6px 10px;min-height:36px}
 .buddy-menu-btn{display:block;width:100%;text-align:left;background:transparent;border:0;color:#fff;font:bold 17px Arial;padding:12px 8px;border-radius:10px;min-height:44px}
 .buddy-menu-btn:hover{background:#2A2A33}
-#buddyPanel{padding:16px}
-#buddyMessages{max-height:48vh;min-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.buddy-msg{padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.4;max-width:86%;word-break:break-word}
-.buddy-msg.bot{align-self:flex-start;background:#2A2A33;color:#fff}
-.buddy-msg.me{align-self:flex-end;background:#6B3FA0;color:#fff}
-.buddy-input-row{display:flex;gap:6px;align-items:center}
-#buddyInput{flex:1;min-width:0;background:#2A2A33;color:#fff;border:0;border-radius:12px;padding:10px 12px;font-size:15px;outline:none}
-#buddyInput::placeholder{color:#B5B5C2}
-#buddyMicBtn{background:#2A2A33;color:#fff;border:0;border-radius:12px;padding:10px 12px;font:bold 14px Arial;min-height:40px}
-#buddySendBtn{background:#6B3FA0;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:bold 15px Arial;min-height:40px}
 a[href*="netlify"],div[class*="netlify"],iframe[src*="netlify"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 </head>
@@ -293,23 +282,13 @@ a[href*="netlify"],div[class*="netlify"],iframe[src*="netlify"]{display:none!imp
 </main>
 </div>
 <div id="minimizedScreen" aria-live="polite">
- <div><strong>Lexical Warrior</strong><span>App minimized — tap the floating bubble to Return, Talk to AI, or Exit.</span></div>
+ <div><strong>Lexical Warrior</strong><span>App minimized — tap the floating bubble to Return or Exit.</span></div>
 </div>
 <button id="buddyFab" type="button" aria-label="Lexical Warrior Buddy"><img src="assets/icon-192.png" alt="Lexical Warrior"></button>
 <div id="buddyMenu" role="dialog" aria-label="Buddy Menu">
  <div class="buddy-hdr"><b>Lexical Warrior Buddy</b><button type="button" class="buddy-icon-btn" id="buddyMenuClose" aria-label="Close">✕</button></div>
  <button type="button" class="buddy-menu-btn" id="buddyMenuReturn">1. Return to App</button>
- <button type="button" class="buddy-menu-btn" id="buddyMenuAI">2. Talk to AI</button>
- <button type="button" class="buddy-menu-btn" id="buddyMenuLeave">3. Exit App</button>
-</div>
-<div id="buddyPanel" role="dialog" aria-label="Talk to AI">
- <div class="buddy-hdr"><button type="button" class="buddy-icon-btn" id="buddyBackBtn" aria-label="Back">←</button><b>Lexical Warrior Buddy - Talk to AI</b><button type="button" class="buddy-icon-btn" id="buddyPanelClose" aria-label="Close">✕</button></div>
- <div id="buddyMessages"></div>
- <div class="buddy-input-row">
-  <input id="buddyInput" type="text" placeholder="Ask Buddy anything..." autocomplete="off">
-  <button type="button" id="buddyMicBtn">Mic</button>
-  <button type="button" id="buddySendBtn">Send</button>
- </div>
+ <button type="button" class="buddy-menu-btn" id="buddyMenuLeave">2. Exit App</button>
 </div>
 <script>
 "use strict";
@@ -550,76 +529,20 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&!paused&&h
 window.showNotebook=showNotebook;window.showWord=showWord;window.endGame=endGame;window.startGame=startGame;window.showCover=showCover;window.hideModal=hideModal;
 updateStats();
 
-/* --- WAVELORD GOLDEN BUBBLE + CAPACITOR BRIDGE --- */
-const NETLIFY_ORIGIN = "https://wavelord-lexical-warrior.netlify.app";
+/* --- WAVELORD BUBBLE + CAPACITOR BRIDGE --- */
 function isCapacitor() {
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())
     || location.protocol === "capacitor:"
     || location.protocol === "file:"
     || (location.hostname === "localhost" && !location.port);
 }
-const API_BASE = isCapacitor() ? NETLIFY_ORIGIN : "";
-const GROQ_CHAT_URL = NETLIFY_ORIGIN + "/.netlify/functions/groq-chat";
 let IS_MINIMIZED = false;
-let buddyHistory = [];
 let buddyLastDragEnd = 0;
 
 function closeBuddyMenu() { $("buddyMenu")?.classList.remove("open"); }
-function openBuddyMenu() { closeBuddyMenu(); $("buddyPanel")?.classList.remove("open"); $("buddyMenu")?.classList.add("open"); }
-function buddyClose() { $("buddyPanel")?.classList.remove("open"); }
-function buddyOpen() {
-  closeBuddyMenu();
-  const panel = $("buddyPanel");
-  const msgs = $("buddyMessages");
-  if (!panel || !msgs) return;
-  if (!msgs.children.length) {
-    addWebBuddyBubble("Yo! I'm Lexical Warrior Buddy. Ask me anything right here while your app stays collapsed!", false);
-  }
-  panel.classList.add("open");
-  $("buddyInput")?.focus();
-}
-function addWebBuddyBubble(text, isMe) {
-  const msgs = $("buddyMessages");
-  if (!msgs) return null;
-  const div = document.createElement("div");
-  div.className = "buddy-msg " + (isMe ? "me" : "bot");
-  div.textContent = text;
-  msgs.appendChild(div);
-  msgs.scrollTop = msgs.scrollHeight;
-  return div;
-}
-async function sendWebBuddyQuery(query) {
-  const q = (query || "").trim();
-  if (!q) return;
-  addWebBuddyBubble(q, true);
-  buddyHistory.push({ role: "user", content: q });
-  if (buddyHistory.length > 12) buddyHistory = buddyHistory.slice(-12);
-  const thinking = addWebBuddyBubble("Thinking...", false);
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    const res = await fetch(API_BASE + "/.netlify/functions/groq-chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: q, mode: "general", messages: buddyHistory }),
-      signal: ctrl.signal
-    });
-    clearTimeout(timer);
-    const data = await res.json().catch(() => ({}));
-    const reply = (data.reply || data.answer || data.text || "").trim();
-    const finalReply = res.ok && reply ? reply : (data.error ? "AI error: " + data.error : "No reply right now - try again!");
-    if (thinking) thinking.textContent = finalReply;
-    buddyHistory.push({ role: "assistant", content: finalReply });
-    if (buddyHistory.length > 12) buddyHistory = buddyHistory.slice(-12);
-  } catch (err) {
-    if (thinking) thinking.textContent = "Could not reach AI right now - check internet and try again.";
-  }
-  const msgs = $("buddyMessages");
-  if (msgs) msgs.scrollTop = msgs.scrollHeight;
-}
+function openBuddyMenu() { closeBuddyMenu(); $("buddyMenu")?.classList.add("open"); }
 function minimizeToBubble() {
   if (!paused && hp > 0 && $("game").style.display !== "none") togglePause();
-  buddyClose();
   hideModal();
   closeBuddyMenu();
   if (isCapacitor() && window.AndroidBridge && typeof window.AndroidBridge.minimizeToBubble === "function") {
@@ -629,11 +552,10 @@ function minimizeToBubble() {
   document.body.classList.add("is-minimized");
   restoreFabPosition();
 }
-function restoreFromMinimized(openAI) {
+function restoreFromMinimized() {
   IS_MINIMIZED = false;
   document.body.classList.remove("is-minimized");
   closeBuddyMenu();
-  if (openAI) buddyOpen();
 }
 function leaveApp() {
   closeBuddyMenu();
@@ -643,7 +565,6 @@ function leaveApp() {
   }
   IS_MINIMIZED = false;
   document.body.classList.remove("is-minimized");
-  buddyClose();
   hideModal();
   showCover();
 }
@@ -674,51 +595,8 @@ function restoreFabPosition() {
   const minBtn = $("minimizeBtn");
   if (minBtn) minBtn.addEventListener("click", minimizeToBubble);
   $("buddyMenuClose")?.addEventListener("click", closeBuddyMenu);
-  $("buddyMenuReturn")?.addEventListener("click", () => restoreFromMinimized(false));
-  $("buddyMenuAI")?.addEventListener("click", () => { closeBuddyMenu(); buddyOpen(); });
+  $("buddyMenuReturn")?.addEventListener("click", restoreFromMinimized);
   $("buddyMenuLeave")?.addEventListener("click", leaveApp);
-  $("buddyBackBtn")?.addEventListener("click", () => { buddyClose(); openBuddyMenu(); });
-  $("buddyPanelClose")?.addEventListener("click", buddyClose);
-  $("buddySendBtn")?.addEventListener("click", () => {
-    const inp = $("buddyInput");
-    if (!inp) return;
-    const val = inp.value;
-    inp.value = "";
-    sendWebBuddyQuery(val);
-  });
-  $("buddyInput")?.addEventListener("keydown", (e) => {
-    e.stopPropagation();
-    if (e.key === "Enter") {
-      e.preventDefault();
-      $("buddySendBtn")?.click();
-    }
-  });
-  $("buddyMicBtn")?.addEventListener("click", async () => {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (typeof MediaRecorder === "undefined" && !SpeechRec) {
-      addWebBuddyBubble("Voice not supported on this device - type instead", false);
-      return;
-    }
-    if (SpeechRec) {
-      try {
-        const rec = new SpeechRec();
-        rec.lang = "en-US";
-        rec.onresult = (ev) => {
-          const text = ev.results?.[0]?.[0]?.transcript || "";
-          if (text) sendWebBuddyQuery(text);
-          else addWebBuddyBubble("Didn't hear that - try again", false);
-        };
-        rec.onerror = (ev) => {
-          if (ev.error === "not-allowed") addWebBuddyBubble("Mic denied - tap mic again to allow, or type instead", false);
-          else if (ev.error === "no-speech") addWebBuddyBubble("Didn't hear that - try again", false);
-          else addWebBuddyBubble("Voice not supported on this device - type instead", false);
-        };
-        rec.start();
-      } catch (err) {
-        addWebBuddyBubble("Voice not supported on this device - type instead", false);
-      }
-    }
-  });
   const fab = $("buddyFab");
   if (fab) {
     let startX = 0, startY = 0, origX = 0, origY = 0, moved = false, dragging = false;
@@ -758,8 +636,7 @@ function restoreFabPosition() {
       } else {
         if (now - buddyLastDragEnd < 250) return;
         if (IS_MINIMIZED) {
-          if ($("buddyPanel")?.classList.contains("open")) buddyClose();
-          else if ($("buddyMenu")?.classList.contains("open")) closeBuddyMenu();
+          if ($("buddyMenu")?.classList.contains("open")) closeBuddyMenu();
           else openBuddyMenu();
         } else {
           minimizeToBubble();
@@ -783,10 +660,7 @@ if ("serviceWorker" in navigator && !isCapacitor()) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 window.skipSplash = function () { if ($("cover").style.display !== "none") startGame(); };
-window.buddyOpen = buddyOpen;
 window.minimizeToBubble = minimizeToBubble;
-window.API_BASE = API_BASE;
-window.GROQ_CHAT_URL = GROQ_CHAT_URL;
 </script>
 </body>
 </html>

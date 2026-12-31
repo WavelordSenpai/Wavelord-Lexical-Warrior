@@ -173,7 +173,7 @@ public class MainActivity extends BridgeActivity {
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 if (getBridge() != null && getBridge().getWebView() != null) {
                     getBridge().getWebView().evaluateJavascript(
-                            "if(window.skipSplash)window.skipSplash();if(window.buddyOpen)window.buddyOpen();",
+                            "if(window.skipSplash)window.skipSplash();",
                             null
                     );
                 }
