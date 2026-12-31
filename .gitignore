@@ -10,4 +10,5 @@ coverage/
 !.env.example
 *.keystore
 *.jks
+bun.lock
 public/assets/aistudio/
